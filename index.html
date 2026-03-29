@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miebros BKC - Chat Infinito</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0a0a;
+            color: #00ff00;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: #000;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 3px solid #00ff00;
+            font-size: 26px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ff00;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        /* Pantalla inicial */
+        #setup {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            background: #111;
+        }
+        .input-box {
+            width: 340px;
+            padding: 16px;
+            background: #222;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            border-radius: 10px;
+            font-size: 17px;
+        }
+        .big-btn {
+            padding: 18px 60px;
+            font-size: 19px;
+            background: linear-gradient(45deg, #00ff00, #00cc00);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 30px #00ff00;
+            font-weight: bold;
+        }
+        /* Chat */
+        #chat-screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+        #chat {
+            flex: 1;
+            width: 92%;
+            max-width: 720px;
+            margin: 15px auto;
+            background: #111;
+            border: 2px solid #00ff00;
+            border-radius: 12px;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 0 30px #00ff00;
+        }
+        .message {
+            margin: 18px 0;
+            padding: 14px 18px;
+            border-radius: 12px;
+            max-width: 85%;
+            animation: fadeIn 0.5s ease;
+        }
+        .user {
+            background: #003300;
+            margin-left: auto;
+            border: 1px solid #00cc00;
+        }
+        .server {
+            background: #1a1a2e;
+            margin-right: auto;
+            border: 1px solid #5555ff;
+            font-style: italic;
+        }
+        .username {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* NUEVO TAG :owner */
+        .owner-tag {
+            background: #ff00ff;
+            color: #000;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: lowercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 12px #ff00ff;
+        }
+        #input-area {
+            padding: 15px;
+            background: #000;
+            display: flex;
+            gap: 10px;
+        }
+        #message-input {
+            flex: 1;
+            padding: 15px;
+            background: #222;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+        }
+        button {
+            padding: 15px 28px;
+            background: #00ff00;
+            color: #000;
+            border: none;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .change-btn {
+            background: #ff00ff;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        .join-button {
+            position: fixed;
+            bottom: 95px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 40px;
+            font-size: 17px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ff88, #00cc00);
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 0 30px #00ff00;
+            cursor: pointer;
+            z-index: 100;
+        }
+        .join-button:hover {
+            transform: translateX(-50%) scale(1.08);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de setup -->
+    <div id="setup">
+        <h1 style="color:#00ff00; text-shadow:0 0 15px #00ff00;">MIEBROS BKC</h1>
+        
+        <input type="text" id="name-input" class="input-box" placeholder="Tu nombre (falso o verdadero)">
+        <input type="text" id="email-input" class="input-box" placeholder="Tu correo (falso o verdadero)">
+        
+        <button class="big-btn" onclick="enterChat()">Siguiente → Entrar al Chat</button>
+    </div>
+
+    <!-- Pantalla del Chat -->
+    <div id="chat-screen">
+        <header>
+            <div>MIEBROS BKC - CHAT INFINITO</div>
+            <button class="change-btn" onclick="changeInfo()">Cambiar Nombre / Correo</button>
+        </header>
+
+        <div id="chat"></div>
+
+        <!-- Botón Unirse al Grupo -->
+        <button class="join-button" onclick="unirseAlGrupo()">
+            UNIRSE AL GRUPO
+        </button>
+
+        <div id="input-area">
+            <input type="text" id="message-input" placeholder="Escribe tu mensaje...">
+            <button onclick="sendMessage()">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        let currentName = "Anónimo";
+        let currentEmail = "sin-correo";
+
+        const chat = document.getElementById('chat');
+        const setup = document.getElementById('setup');
+        const chatScreen = document.getElementById('chat-screen');
+        const messageInput = document.getElementById('message-input');
+
+        function enterChat() {
+            currentName = document.getElementById('name-input').value.trim() || "Anónimo";
+            currentEmail = document.getElementById('email-input').value.trim() || "sin-correo";
+
+            setup.style.display = "none";
+            chatScreen.style.display = "flex";
+
+            addMessage(`Bienvenido al chat, <strong>${currentName}</strong>`, false);
+        }
+
+        function addMessage(text, isUser = false, isServer = false) {
+            const msgDiv = document.createElement('div');
+            
+            if (isServer) {
+                msgDiv.className = `message server`;
+                msgDiv.innerHTML = `
+                    <div class="username">🤖 Server</div>
+                    <div>${text}</div>
+                `;
+            } else {
+                msgDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+                const isOwner = currentEmail.toLowerCase() === "gaelsalgado906@gmail.com";
+                
+                let html = `<div class="username">${currentName}`;
+                if (isOwner) {
+                    html += ` <span class="owner-tag">:owner</span>`;
+                }
+                html += `</div><div>${text}</div>`;
+                
+                msgDiv.innerHTML = html;
+            }
+
+            chat.appendChild(msgDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (text) {
+                addMessage(text, true);
+                messageInput.value = '';
+            }
+        }
+
+        function changeInfo() {
+            if (confirm("¿Quieres cambiar nombre y correo?")) {
+                setup.style.display = "flex";
+                chatScreen.style.display = "none";
+                document.getElementById('name-input').value = currentName;
+                document.getElementById('email-input').value = currentEmail;
+            }
+        }
+
+        function unirseAlGrupo() {
+            const grupoLink = "https://chat.whatsapp.com/TU-ENLACE-AQUI"; // ← Cambia esto por tu enlace real
+            window.open(grupoLink, '_blank');
+            addMessage("Un nuevo miembro se ha unido al grupo.", false, true);
+        }
+
+        // Iniciar
+        window.onload = () => {
+            messageInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") sendMessage();
+            });
+        };
+    </script>
+
+</body>
+</html>
